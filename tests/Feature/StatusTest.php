@@ -4,7 +4,7 @@ use App\Models\Status;
 use App\Models\User;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->agent()->create());
 });
 
 test('statuses can be listed', function () {

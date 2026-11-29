@@ -4,7 +4,7 @@ use App\Models\Group;
 use App\Models\User;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->agent()->create());
 });
 
 test('groups can be listed', function () {

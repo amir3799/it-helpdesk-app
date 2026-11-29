@@ -4,7 +4,7 @@ use App\Models\Organization;
 use App\Models\User;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->agent()->create());
 });
 
 test('organizations can be listed', function () {

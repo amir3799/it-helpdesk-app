@@ -36,7 +36,7 @@ test('ticket events can be listed', function () {
 
     $this->get(route('ticket-events.index'))
         ->assertOk()
-        ->assertSee('paused');
+        ->assertSee('Paused');
 });
 
 test('a ticket event can be created', function () {

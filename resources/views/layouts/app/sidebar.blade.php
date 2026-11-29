@@ -28,15 +28,23 @@
                     <flux:sidebar.item icon="clock" :href="route('ticket-events.index')" :current="request()->routeIs('ticket-events.*')" wire:navigate>
                         {{ __('Ticket events') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item icon="building-office" :href="route('organizations.index')" :current="request()->routeIs('organizations.*')" wire:navigate>
-                        {{ __('Organizations') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="user-group" :href="route('groups.index')" :current="request()->routeIs('groups.*')" wire:navigate>
-                        {{ __('Groups') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="check-circle" :href="route('statuses.index')" :current="request()->routeIs('statuses.*')" wire:navigate>
-                        {{ __('Statuses') }}
-                    </flux:sidebar.item>
+                    @can('staff')
+                        <flux:sidebar.item icon="building-office" :href="route('organizations.index')" :current="request()->routeIs('organizations.*')" wire:navigate>
+                            {{ __('Organizations') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="user-group" :href="route('groups.index')" :current="request()->routeIs('groups.*')" wire:navigate>
+                            {{ __('Groups') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="check-circle" :href="route('statuses.index')" :current="request()->routeIs('statuses.*')" wire:navigate>
+                            {{ __('Statuses') }}
+                        </flux:sidebar.item>
+                    @endcan
+
+                    @can('admin')
+                        <flux:sidebar.item icon="user" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate>
+                            {{ __('Users') }}
+                        </flux:sidebar.item>
+                    @endcan
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 
@@ -77,6 +85,9 @@
                     <flux:menu.separator />
 
                     <flux:menu.radio.group>
+                        <flux:menu.item :href="route('profile.show')" icon="user" wire:navigate>
+                            {{ __('My profile') }}
+                        </flux:menu.item>
                         <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
                             {{ __('Settings') }}
                         </flux:menu.item>
