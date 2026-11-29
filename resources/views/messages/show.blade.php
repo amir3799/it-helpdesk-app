@@ -1,0 +1,38 @@
+<x-layouts::app :title="__('Message')">
+    <div class="flex h-full w-full flex-1 flex-col gap-6 rounded-xl p-6">
+        <div class="flex items-center gap-4">
+            <flux:heading size="xl">{{ __('Message') }}</flux:heading>
+            <flux:link :href="route('messages.edit', $message)">{{ __('Edit') }}</flux:link>
+            <flux:link :href="route('messages.index')">{{ __('Back to messages') }}</flux:link>
+        </div>
+
+        <dl class="max-w-2xl divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+            <div class="px-4 py-3">
+                <dt class="text-sm text-zinc-500">{{ __('Body') }}</dt>
+                <dd class="mt-1 text-sm font-medium">{{ $message->body }}</dd>
+            </div>
+            <div class="px-4 py-3">
+                <dt class="text-sm text-zinc-500">{{ __('Ticket') }}</dt>
+                <dd class="mt-1 text-sm font-medium">{{ $message->ticket?->subject }}</dd>
+            </div>
+            <div class="px-4 py-3">
+                <dt class="text-sm text-zinc-500">{{ __('Author') }}</dt>
+                <dd class="mt-1 text-sm font-medium">{{ $message->author?->name }}</dd>
+            </div>
+            <div class="px-4 py-3">
+                <dt class="text-sm text-zinc-500">{{ __('Category') }}</dt>
+                <dd class="mt-1 text-sm font-medium">{{ $message->category->value }}</dd>
+            </div>
+            <div class="px-4 py-3">
+                <dt class="text-sm text-zinc-500">{{ __('Email message ID') }}</dt>
+                <dd class="mt-1 text-sm font-medium">{{ $message->email_message_id }}</dd>
+            </div>
+        </dl>
+
+        <form method="POST" action="{{ route('messages.destroy', $message) }}" class="w-fit">
+            @csrf
+            @method('DELETE')
+            <flux:button type="submit" variant="danger" class="cursor-pointer">{{ __('Delete message') }}</flux:button>
+        </form>
+    </div>
+</x-layouts::app>

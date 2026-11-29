@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Group;
+use App\Models\Organization;
+use App\Models\Status;
+use App\Models\Ticket;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class TicketController extends Controller
+{
+    /**
+     * Display a listing of the tickets.
+     */
+    public function index(): View
+    {
+        return view('tickets.index', [
+            'tickets' => Ticket::with(['requester', 'assignee', 'organization', 'group', 'statusRecord'])
+                ->latest()
+                ->paginate(15),
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new ticket.
+     */
+    public function create(): View
+    {
+        return view('tickets.create', [
+            'users' => User::orderBy('name')->get(),
+            'organizations' => Organization::orderBy('name')->get(),
+            'groups' => Group::orderBy('name')->get(),
+            'statuses' => Status::orderBy('name')->get(),
+        ]);
+    }
+
+    /**
+     * Store a newly created ticket in storage.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        Ticket::create($this->validateTicket($request));
+
+        return redirect()->route('tickets.index')->with('status', 'Ticket created.');
+    }
+
+    /**
+     * Display the specified ticket.
+     */
+    public function show(Ticket $ticket): View
+    {
+        return view('tickets.show', [
+            'ticket' => $ticket->load(['requester', 'assignee', 'organization', 'group', 'statusRecord']),
+        ]);
+    }
+
+    /**
+     * Show the form for editing the specified ticket.
+     */
+    public function edit(Ticket $ticket): View
+    {
+        return view('tickets.edit', [
+            'ticket' => $ticket,
+            'users' => User::orderBy('name')->get(),
+            'organizations' => Organization::orderBy('name')->get(),
+            'groups' => Group::orderBy('name')->get(),
+            'statuses' => Status::orderBy('name')->get(),
+        ]);
+    }
+
+    /**
+     * Update the specified ticket in storage.
+     */
+    public function update(Request $request, Ticket $ticket): RedirectResponse
+    {
+        $ticket->update($this->validateTicket($request));
+
+        return redirect()->route('tickets.index')->with('status', 'Ticket updated.');
+    }
+
+    /**
+     * Remove the specified ticket from storage.
+     */
+    public function destroy(Ticket $ticket): RedirectResponse
+    {
+        $ticket->delete();
+
+        return redirect()->route('tickets.index')->with('status', 'Ticket deleted.');
+    }
+
+    /**
+     * Validate the ticket attributes.
+     *
+     * @return array<string, mixed>
+     */
+    private function validateTicket(Request $request): array
+    {
+        return $request->validate([
+            'subject' => ['required', 'string', 'max:255'],
+            'requester_id' => ['required', 'uuid', Rule::exists('users', 'id')],
+            'organization_id' => ['nullable', 'uuid', Rule::exists('organizations', 'id')],
+            'group_id' => ['nullable', 'uuid', Rule::exists('groups', 'id')],
+            'assignee_id' => ['required', 'uuid', Rule::exists('users', 'id')],
+            'status' => ['required', 'uuid', Rule::exists('statuses', 'id')],
+        ]);
+    }
+}

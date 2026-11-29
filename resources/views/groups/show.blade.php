@@ -1,0 +1,22 @@
+<x-layouts::app :title="$group->name">
+    <div class="flex h-full w-full flex-1 flex-col gap-6 rounded-xl p-6">
+        <div class="flex items-center gap-4">
+            <flux:heading size="xl">{{ $group->name }}</flux:heading>
+            <flux:link :href="route('groups.edit', $group)">{{ __('Edit') }}</flux:link>
+            <flux:link :href="route('groups.index')">{{ __('Back to groups') }}</flux:link>
+        </div>
+
+        <dl class="max-w-xl divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+            <div class="px-4 py-3">
+                <dt class="text-sm text-zinc-500">{{ __('Name') }}</dt>
+                <dd class="mt-1 text-sm font-medium">{{ $group->name }}</dd>
+            </div>
+        </dl>
+
+        <form method="POST" action="{{ route('groups.destroy', $group) }}" class="w-fit">
+            @csrf
+            @method('DELETE')
+            <flux:button type="submit" variant="danger" class="cursor-pointer">{{ __('Delete group') }}</flux:button>
+        </form>
+    </div>
+</x-layouts::app>

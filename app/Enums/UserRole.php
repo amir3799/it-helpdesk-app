@@ -1,0 +1,11 @@
+<?php
+
+namespace App\Enums;
+
+enum UserRole: string
+{
+    case Customer = 'customer';
+    case Agent = 'agent';
+    case Supervisor = 'supervisor';
+    case Admin = 'admin';
+}
