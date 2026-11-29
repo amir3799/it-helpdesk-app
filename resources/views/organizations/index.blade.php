@@ -13,8 +13,8 @@
             </a>
         </div>
 
-        <div class="overflow-x-auto rounded-xl border border-zinc-200">
-            <table class="w-full text-left text-sm">
+        <div class="overflow-x-auto rounded-xl border border-zinc-500">
+            <table class="w-full text-left text-sm text-black">
                 <thead class="bg-zinc-50">
                     <tr>
                         <th class="px-4 py-3">{{ __('Name') }}</th>
@@ -24,7 +24,7 @@
                 </thead>
                 <tbody>
                     @forelse ($organizations as $organization)
-                        <tr class="border-t border-zinc-200">
+                        <tr class="border-t border-zinc-500">
                             <td class="px-4 py-3">
                                 <flux:link :href="route('organizations.show', $organization)">{{ $organization->name }}</flux:link>
                             </td>

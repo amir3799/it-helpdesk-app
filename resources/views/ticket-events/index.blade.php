@@ -33,8 +33,20 @@
                             </td>
                             <td class="px-4 py-3">{{ $ticketEvent->actor?->name }}</td>
                             <td class="px-4 py-3">{{ $ticketEvent->field }}</td>
-                            <td class="px-4 py-3">{{ $ticketEvent->old_value }}</td>
-                            <td class="px-4 py-3">{{ $ticketEvent->new_value }}</td>
+                            <td class="px-4 py-3">
+                                @if ($ticketEvent->field === 'status')
+                                    <x-status-badge :status="$ticketEvent->old_value" />
+                                @else
+                                    {{ $ticketEvent->old_value }}
+                                @endif
+                            </td>
+                            <td class="px-4 py-3">
+                                @if ($ticketEvent->field === 'status')
+                                    <x-status-badge :status="$ticketEvent->new_value" />
+                                @else
+                                    {{ $ticketEvent->new_value }}
+                                @endif
+                            </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
                                     <flux:link :href="route('ticket-events.edit', $ticketEvent)">{{ __('Edit') }}</flux:link>

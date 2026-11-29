@@ -35,7 +35,11 @@
     />
 
     <div class="flex items-center gap-4">
-        <flux:button type="submit" variant="primary">
+        <flux:button
+            type="submit"
+            variant="primary"
+            :class="$message === null ? '!bg-emerald-600 !text-white hover:!bg-emerald-500 cursor-pointer' : '!bg-emerald-600 !text-white hover:!bg-emerald-500 cursor-pointer'"
+        >
             {{ $message === null ? __('Create message') : __('Save changes') }}
         </flux:button>
         <flux:link :href="route('messages.index')">{{ __('Cancel') }}</flux:link>

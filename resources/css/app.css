@@ -11,28 +11,28 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-zinc-50: #fefce8;
-    --color-zinc-100: #fef9c3;
-    --color-zinc-200: #fef08a;
-    --color-zinc-300: #fde047;
-    --color-zinc-400: #facc15;
-    --color-zinc-500: #eab308;
-    --color-zinc-600: #ca8a04;
-    --color-zinc-700: #a16207;
-    --color-zinc-800: #854d0e;
-    --color-zinc-900: #713f12;
-    --color-zinc-950: #422006;
+    --color-zinc-50: var(--color-zinc-50);
+    --color-zinc-100: var(--color-zinc-100);
+    --color-zinc-200: var(--color-zinc-200);
+    --color-zinc-300: var(--color-zinc-300);
+    --color-zinc-400: var(--color-zinc-400);
+    --color-zinc-500: var(--color-zinc-500);
+    --color-zinc-600: var(--color-zinc-600);
+    --color-zinc-700: var(--color-zinc-700);
+    --color-zinc-800: var(--color-zinc-800);
+    --color-zinc-900: var(--color-zinc-900);
+    --color-zinc-950: var(--color-zinc-950);
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    --color-accent: var(--color-zinc-800);
+    --color-accent-content: var(--color-zinc-800);
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: var(--color-zinc-200);
+        --color-accent-content: var(--color-zinc-200);
+        --color-accent-foreground: var(--color-slate-800);
     }
 }
 

@@ -29,7 +29,9 @@
             </div>
             <div class="px-4 py-3">
                 <dt class="text-sm text-zinc-500">{{ __('Status') }}</dt>
-                <dd class="mt-1 text-sm font-medium">{{ $ticket->statusRecord?->name }}</dd>
+                <dd class="mt-1 text-sm font-medium">
+                    <x-status-badge :status="$ticket->statusRecord?->name" />
+                </dd>
             </div>
         </dl>
 

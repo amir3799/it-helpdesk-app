@@ -36,7 +36,11 @@
     />
 
     <div class="flex items-center gap-4">
-        <flux:button type="submit" variant="primary">
+        <flux:button
+            type="submit"
+            variant="primary"
+            :class="$ticketEvents === null ? '!bg-emerald-600 !text-white hover:!bg-emerald-500 cursor-pointer' : '!bg-emerald-600 !text-white hover:!bg-emerald-500 cursor-pointer'"
+        >
             {{ $ticketEvents === null ? __('Create ticket event') : __('Save changes') }}
         </flux:button>
         <flux:link :href="route('ticket-events.index')">{{ __('Cancel') }}</flux:link>

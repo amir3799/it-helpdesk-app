@@ -21,11 +21,23 @@
             </div>
             <div class="px-4 py-3">
                 <dt class="text-sm text-zinc-500">{{ __('Old value') }}</dt>
-                <dd class="mt-1 text-sm font-medium">{{ $ticketEvents->old_value }}</dd>
+                <dd class="mt-1 text-sm font-medium">
+                    @if ($ticketEvents->field === 'status')
+                        <x-status-badge :status="$ticketEvents->old_value" />
+                    @else
+                        {{ $ticketEvents->old_value }}
+                    @endif
+                </dd>
             </div>
             <div class="px-4 py-3">
                 <dt class="text-sm text-zinc-500">{{ __('New value') }}</dt>
-                <dd class="mt-1 text-sm font-medium">{{ $ticketEvents->new_value }}</dd>
+                <dd class="mt-1 text-sm font-medium">
+                    @if ($ticketEvents->field === 'status')
+                        <x-status-badge :status="$ticketEvents->new_value" />
+                    @else
+                        {{ $ticketEvents->new_value }}
+                    @endif
+                </dd>
             </div>
         </dl>
 

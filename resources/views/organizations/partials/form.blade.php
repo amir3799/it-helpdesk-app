@@ -16,7 +16,11 @@
     />
 
     <div class="flex items-center gap-4">
-        <flux:button type="submit" variant="primary">
+        <flux:button
+            type="submit"
+            variant="primary"
+            :class="$organization === null ? '!bg-emerald-600 !text-white hover:!bg-emerald-500 cursor-pointer' : '!bg-emerald-600 !text-white hover:!bg-emerald-500 cursor-pointer'"
+        >
             {{ $organization === null ? __('Create organization') : __('Save changes') }}
         </flux:button>
         <flux:link :href="route('organizations.index')">{{ __('Cancel') }}</flux:link>
