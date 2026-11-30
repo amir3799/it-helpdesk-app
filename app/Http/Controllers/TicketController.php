@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\MessageCategory;
 use App\Models\Group;
 use App\Models\Organization;
 use App\Models\Status;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class TicketController extends Controller
@@ -54,8 +57,20 @@ class TicketController extends Controller
      */
     public function show(Ticket $ticket): View
     {
+        /** @var User $user */
+        $user = Auth::user();
+
         return view('tickets.show', [
-            'ticket' => $ticket->load(['requester', 'assignee', 'organization', 'group', 'statusRecord']),
+            'ticket' => $ticket->load([
+                'requester',
+                'assignee',
+                'organization',
+                'group',
+                'statusRecord',
+                'messages' => fn (HasMany $query) => $query->with('author')->visibleTo($user)->latest(),
+            ]),
+            'categories' => MessageCategory::cases(),
+            'defaultCategory' => MessageCategory::Public->value,
         ]);
     }
 

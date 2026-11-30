@@ -17,6 +17,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
 
+    Route::post('tickets/{ticket}/messages', [MessageController::class, 'storeReply'])
+        ->name('tickets.messages.store');
     Route::resource('tickets', TicketController::class);
     Route::resource('messages', MessageController::class);
     Route::resource('ticket-events', TicketEventsController::class)

@@ -6,25 +6,25 @@
             <flux:link :href="route('messages.index')">{{ __('Back to messages') }}</flux:link>
         </div>
 
-        <dl class="max-w-2xl divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+        <dl class="max-w-2xl divide-y divide-zinc-200 dark:divide-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100">
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Body') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Body') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $message->body }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Ticket') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Ticket') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $message->ticket?->subject }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Author') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Author') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $message->author?->name }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Category') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Category') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $message->category->value }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Email message ID') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Email message ID') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $message->email_message_id }}</dd>
             </div>
         </dl>

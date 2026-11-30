@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MessageCategory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +37,27 @@ class Message extends Model
         return [
             'category' => MessageCategory::class,
         ];
+    }
+
+    /**
+     * Limit the query to messages the given user is allowed to see.
+     *
+     * @param  Builder<Message>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where(function (Builder $query) use ($user): void {
+            $query->where('category', '!=', MessageCategory::Internal->value)
+                ->orWhere('author_id', $user->id);
+        });
+    }
+
+    /**
+     * Determine whether the given user can see this message.
+     */
+    public function isVisibleTo(User $user): bool
+    {
+        return $this->category !== MessageCategory::Internal || $this->author_id === $user->id;
     }
 
     /**

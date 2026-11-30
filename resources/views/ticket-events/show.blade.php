@@ -6,21 +6,21 @@
             <flux:link :href="route('ticket-events.index')">{{ __('Back to ticket events') }}</flux:link>
         </div>
 
-        <dl class="max-w-2xl divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+        <dl class="max-w-2xl divide-y divide-zinc-200 dark:divide-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100">
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Ticket') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Ticket') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $ticketEvents->ticket?->subject }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Actor') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Actor') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $ticketEvents->actor?->name }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Field') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Field') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $ticketEvents->field }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Old value') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Old value') }}</dt>
                 <dd class="mt-1 text-sm font-medium">
                     @if ($ticketEvents->field === 'status')
                         <x-status-badge :status="$ticketEvents->old_value" />
@@ -30,7 +30,7 @@
                 </dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('New value') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('New value') }}</dt>
                 <dd class="mt-1 text-sm font-medium">
                     @if ($ticketEvents->field === 'status')
                         <x-status-badge :status="$ticketEvents->new_value" />

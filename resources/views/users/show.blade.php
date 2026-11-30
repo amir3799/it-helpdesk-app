@@ -6,21 +6,21 @@
             <flux:link :href="route('users.index')">{{ __('Back to users') }}</flux:link>
         </div>
 
-        <dl class="max-w-xl divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+        <dl class="max-w-xl divide-y divide-zinc-200 dark:divide-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100">
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Name') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Name') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $user->name }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Email') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Email') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $user->email }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Role') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Role') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $user->role->name }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Organization') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Organization') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $user->organization?->name ?? '—' }}</dd>
             </div>
         </dl>

@@ -6,9 +6,9 @@
             <flux:link :href="route('statuses.index')">{{ __('Back to statuses') }}</flux:link>
         </div>
 
-        <dl class="max-w-xl divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+        <dl class="max-w-xl divide-y divide-zinc-200 dark:divide-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100">
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Name') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Name') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $status->name }}</dd>
             </div>
         </dl>
