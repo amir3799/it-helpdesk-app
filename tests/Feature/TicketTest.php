@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\MessageCategory;
 use App\Models\Group;
+use App\Models\Message;
 use App\Models\Organization;
 use App\Models\Status;
 use App\Models\Ticket;
@@ -78,6 +80,106 @@ test('a ticket can be updated', function () {
         'id' => $ticket->id,
         'subject' => 'Printer is fixed',
     ]);
+});
+
+test('a ticket page displays its messages from latest to oldest', function () {
+    ['user' => $user, 'status' => $status] = ticketTestData();
+    $author = User::factory()->create(['name' => 'Conversation Author']);
+
+    $ticket = Ticket::create([
+        'subject' => 'Printer is broken',
+        'requester_id' => $user->id,
+        'assignee_id' => $user->id,
+        'status' => $status->id,
+    ]);
+
+    $otherTicket = Ticket::create([
+        'subject' => 'Unrelated ticket',
+        'requester_id' => $user->id,
+        'assignee_id' => $user->id,
+        'status' => $status->id,
+    ]);
+
+    foreach ([
+        ['body' => 'Oldest message.', 'minutesAgo' => 3, 'email_message_id' => 'msg-old@example.com'],
+        ['body' => 'Newest message.', 'minutesAgo' => 1, 'email_message_id' => 'msg-new@example.com'],
+        ['body' => 'Middle message.', 'minutesAgo' => 2, 'email_message_id' => 'msg-middle@example.com'],
+    ] as $data) {
+        $message = Message::create([
+            'ticket_id' => $ticket->id,
+            'author_id' => $author->id,
+            'category' => MessageCategory::Public,
+            'body' => $data['body'],
+            'email_message_id' => $data['email_message_id'],
+        ]);
+
+        $message->created_at = now()->subMinutes($data['minutesAgo']);
+        $message->save();
+    }
+
+    Message::create([
+        'ticket_id' => $otherTicket->id,
+        'author_id' => $author->id,
+        'category' => MessageCategory::Public,
+        'body' => 'Unrelated ticket message.',
+        'email_message_id' => 'msg-unrelated@example.com',
+    ]);
+
+    $this->get(route('tickets.show', $ticket))
+        ->assertOk()
+        ->assertSeeInOrder(['Newest message.', 'Middle message.', 'Oldest message.'])
+        ->assertSee('Conversation Author')
+        ->assertDontSee('Unrelated ticket message.');
+});
+
+test('internal notes on a ticket are only visible to their author', function () {
+    ['user' => $user, 'status' => $status] = ticketTestData();
+    $noteAuthor = User::factory()->create();
+    $otherUser = User::factory()->create();
+
+    $ticket = Ticket::create([
+        'subject' => 'Printer is broken',
+        'requester_id' => $user->id,
+        'assignee_id' => $user->id,
+        'status' => $status->id,
+    ]);
+
+    Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $noteAuthor->id,
+        'category' => MessageCategory::Internal,
+        'body' => 'My private note body.',
+        'email_message_id' => 'msg-my-note@example.com',
+    ]);
+
+    Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $otherUser->id,
+        'category' => MessageCategory::Internal,
+        'body' => 'Other private note body.',
+        'email_message_id' => 'msg-other-note@example.com',
+    ]);
+
+    Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $otherUser->id,
+        'category' => MessageCategory::Public,
+        'body' => 'Public conversation body.',
+        'email_message_id' => 'msg-public-reply@example.com',
+    ]);
+
+    $this->actingAs($noteAuthor)
+        ->get(route('tickets.show', $ticket))
+        ->assertOk()
+        ->assertSee('My private note body.')
+        ->assertDontSee('Other private note body.');
+
+    $this->actingAs($otherUser)
+        ->get(route('tickets.show', $ticket))
+        ->assertOk()
+        ->assertSee('Other private note body.')
+        ->assertDontSee('My private note body.')
+        ->assertSee('Public conversation body.');
 });
 
 test('a ticket can be deleted', function () {

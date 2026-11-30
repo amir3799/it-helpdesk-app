@@ -6,13 +6,13 @@
             <flux:link :href="route('organizations.index')">{{ __('Back to organizations') }}</flux:link>
         </div>
 
-        <dl class="max-w-xl divide-y divide-zinc-200 rounded-xl border border-zinc-200">
+        <dl class="max-w-xl divide-y divide-zinc-200 dark:divide-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100">
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Name') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Name') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $organization->name }}</dd>
             </div>
             <div class="px-4 py-3">
-                <dt class="text-sm text-zinc-500">{{ __('Share tickets') }}</dt>
+                <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Share tickets') }}</dt>
                 <dd class="mt-1 text-sm font-medium">{{ $organization->share_tickets ? __('Yes') : __('No') }}</dd>
             </div>
         </dl>

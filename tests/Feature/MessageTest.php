@@ -8,7 +8,7 @@ use App\Models\User;
 
 function messageTestData(): array
 {
-    $user = User::factory()->create();
+    $user = auth()->user();
     $status = Status::create(['name' => 'open']);
     $ticket = Ticket::create([
         'subject' => 'Printer is broken',
@@ -38,6 +38,129 @@ test('messages can be listed', function () {
     $this->get(route('messages.index'))
         ->assertOk()
         ->assertSee('I have tried restarting it.');
+});
+
+test('internal messages are only listed for their author', function () {
+    ['user' => $user, 'ticket' => $ticket] = messageTestData();
+    $otherUser = User::factory()->create();
+
+    Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $user->id,
+        'category' => MessageCategory::Internal,
+        'body' => 'My private note.',
+        'email_message_id' => 'msg-mine@example.com',
+    ]);
+
+    Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $otherUser->id,
+        'category' => MessageCategory::Internal,
+        'body' => 'Their private note.',
+        'email_message_id' => 'msg-theirs@example.com',
+    ]);
+
+    $this->get(route('messages.index'))
+        ->assertOk()
+        ->assertSee('My private note.')
+        ->assertDontSee('Their private note.');
+});
+
+test('an internal message cannot be viewed or edited by another user', function () {
+    ['user' => $user, 'ticket' => $ticket] = messageTestData();
+    $otherUser = User::factory()->create();
+
+    $message = Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $user->id,
+        'category' => MessageCategory::Internal,
+        'body' => 'Private note body.',
+        'email_message_id' => 'msg-private@example.com',
+    ]);
+
+    $this->actingAs($otherUser)
+        ->get(route('messages.show', $message))
+        ->assertForbidden();
+
+    $this->get(route('messages.edit', $message))
+        ->assertForbidden();
+
+    $this->put(route('messages.update', $message), [
+        'ticket_id' => $ticket->id,
+        'author_id' => $user->id,
+        'category' => MessageCategory::Internal->value,
+        'body' => 'Tampered note body.',
+        'email_message_id' => 'msg-private@example.com',
+    ])->assertForbidden();
+
+    $this->delete(route('messages.destroy', $message))
+        ->assertForbidden();
+
+    $this->assertDatabaseHas('messages', [
+        'id' => $message->id,
+        'body' => 'Private note body.',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('messages.show', $message))
+        ->assertOk()
+        ->assertSee('Private note body.');
+});
+
+test('public messages remain visible to other users', function () {
+    ['user' => $user, 'ticket' => $ticket] = messageTestData();
+    $otherUser = User::factory()->create();
+
+    $message = Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $user->id,
+        'category' => MessageCategory::Public,
+        'body' => 'Public reply body.',
+        'email_message_id' => 'msg-public@example.com',
+    ]);
+
+    $this->actingAs($otherUser)
+        ->get(route('messages.show', $message))
+        ->assertOk()
+        ->assertSee('Public reply body.');
+});
+
+test('a reply can be added from a ticket page', function () {
+    ['user' => $user, 'ticket' => $ticket] = messageTestData();
+    $otherUser = User::factory()->create();
+
+    $this->get(route('tickets.show', $ticket))
+        ->assertOk()
+        ->assertSee('Reply')
+        ->assertSee(route('tickets.messages.store', $ticket));
+
+    $this->post(route('tickets.messages.store', $ticket), [
+        'category' => MessageCategory::Internal->value,
+        'body' => 'Reply from ticket page.',
+        'author_id' => $otherUser->id,
+    ])->assertRedirect(route('tickets.show', $ticket));
+
+    $this->assertDatabaseHas('messages', [
+        'ticket_id' => $ticket->id,
+        'author_id' => $user->id,
+        'category' => 'internal',
+        'body' => 'Reply from ticket page.',
+    ]);
+
+    $this->get(route('tickets.show', $ticket))
+        ->assertOk()
+        ->assertSee('Reply from ticket page.');
+});
+
+test('a ticket reply requires a body', function () {
+    ['ticket' => $ticket] = messageTestData();
+
+    $this->post(route('tickets.messages.store', $ticket), [
+        'category' => MessageCategory::Public->value,
+        'body' => '',
+    ])->assertSessionHasErrors('body');
+
+    $this->assertDatabaseMissing('messages', ['ticket_id' => $ticket->id]);
 });
 
 test('a message can be created', function () {

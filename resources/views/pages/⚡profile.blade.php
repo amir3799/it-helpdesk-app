@@ -37,21 +37,21 @@ new #[Title('Profile')] class extends Component {
             <div class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-zinc-900">
                 <flux:heading size="lg" level="2">{{ __('Account information') }}</flux:heading>
 
-                <dl class="mt-4 divide-y divide-zinc-200">
+                <dl class="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700 dark:text-zinc-100">
                     <div class="px-0 py-3">
-                        <dt class="text-sm text-zinc-500">{{ __('Name') }}</dt>
+                        <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Name') }}</dt>
                         <dd class="mt-1 text-sm font-medium">{{ $account->name }}</dd>
                     </div>
                     <div class="px-0 py-3">
-                        <dt class="text-sm text-zinc-500">{{ __('Email') }}</dt>
+                        <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Email') }}</dt>
                         <dd class="mt-1 text-sm font-medium">{{ $account->email }}</dd>
                     </div>
                     <div class="px-0 py-3">
-                        <dt class="text-sm text-zinc-500">{{ __('Role') }}</dt>
+                        <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Role') }}</dt>
                         <dd class="mt-1 text-sm font-medium">{{ $account->role->name }}</dd>
                     </div>
                     <div class="px-0 py-3">
-                        <dt class="text-sm text-zinc-500">{{ __('Member since') }}</dt>
+                        <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Member since') }}</dt>
                         <dd class="mt-1 text-sm font-medium">{{ $account->created_at?->format('M d, Y') ?? '—' }}</dd>
                     </div>
                 </dl>
@@ -61,9 +61,9 @@ new #[Title('Profile')] class extends Component {
                 <div class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-zinc-900">
                     <flux:heading size="lg" level="2">{{ __('Organization') }}</flux:heading>
 
-                    <dl class="mt-4 divide-y divide-zinc-200">
+                    <dl class="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700 dark:text-zinc-100">
                         <div class="px-0 py-3">
-                            <dt class="text-sm text-zinc-500">{{ __('Name') }}</dt>
+                            <dt class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Name') }}</dt>
                             <dd class="mt-1 text-sm font-medium">{{ $account->organization?->name ?? '—' }}</dd>
                         </div>
                     </dl>

@@ -18,5 +18,5 @@
 @if (filled($statusValue))
     <flux:badge :color="$color">{{ $label }}</flux:badge>
 @else
-    <span class="text-zinc-500">—</span>
+    <span class="text-zinc-500 dark:text-zinc-400">—</span>
 @endif

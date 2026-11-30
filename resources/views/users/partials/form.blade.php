@@ -25,7 +25,7 @@
     />
 
     @if ($user !== null)
-        <flux:text class="text-sm text-zinc-500">{{ __('Leave blank to keep the current password.') }}</flux:text>
+        <flux:text class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Leave blank to keep the current password.') }}</flux:text>
     @endif
 
     <flux:select name="role" :label="__('Role')" :placeholder="__('Select a role')" required>
