@@ -61,6 +61,16 @@ class Message extends Model
     }
 
     /**
+     * Determine whether the message has been edited since it was created.
+     */
+    public function wasEdited(): bool
+    {
+        return $this->updated_at !== null
+            && $this->created_at !== null
+            && $this->updated_at->greaterThan($this->created_at);
+    }
+
+    /**
      * Get the user who authored the message.
      *
      * @return BelongsTo<User, $this>

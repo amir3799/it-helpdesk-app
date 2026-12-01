@@ -245,3 +245,84 @@ test('a message can be deleted', function () {
 
     $this->assertDatabaseMissing('messages', ['id' => $message->id]);
 });
+
+test('a user can edit their own message from a ticket page', function () {
+    ['user' => $user, 'ticket' => $ticket] = messageTestData();
+
+    $message = Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $user->id,
+        'category' => MessageCategory::Public,
+        'body' => 'Old body.',
+        'email_message_id' => 'msg-editable@example.com',
+    ]);
+
+    $this->get(route('tickets.show', $ticket))
+        ->assertOk()
+        ->assertSee('Old body.')
+        ->assertDontSee('edited')
+        ->assertSee(route('tickets.messages.update', [$ticket, $message]));
+
+    $this->travel(1)->second();
+
+    $this->patch(route('tickets.messages.update', [$ticket, $message]), [
+        'body' => 'Edited body.',
+    ])->assertRedirect(route('tickets.show', $ticket));
+
+    $this->assertDatabaseHas('messages', [
+        'id' => $message->id,
+        'body' => 'Edited body.',
+    ]);
+
+    $this->get(route('tickets.show', $ticket))
+        ->assertOk()
+        ->assertSee('Edited body.')
+        ->assertSee('edited');
+});
+
+test("a user cannot edit another user's message from a ticket page", function () {
+    ['ticket' => $ticket] = messageTestData();
+    $otherUser = User::factory()->create();
+
+    $message = Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $otherUser->id,
+        'category' => MessageCategory::Public,
+        'body' => 'Their body.',
+        'email_message_id' => 'msg-not-mine@example.com',
+    ]);
+
+    $this->get(route('tickets.show', $ticket))
+        ->assertOk()
+        ->assertDontSee(route('tickets.messages.update', [$ticket, $message]));
+
+    $this->patch(route('tickets.messages.update', [$ticket, $message]), [
+        'body' => 'Tampered body.',
+    ])->assertForbidden();
+
+    $this->assertDatabaseHas('messages', [
+        'id' => $message->id,
+        'body' => 'Their body.',
+    ]);
+});
+
+test('a ticket message edit requires a body', function () {
+    ['user' => $user, 'ticket' => $ticket] = messageTestData();
+
+    $message = Message::create([
+        'ticket_id' => $ticket->id,
+        'author_id' => $user->id,
+        'category' => MessageCategory::Public,
+        'body' => 'Original body.',
+        'email_message_id' => 'msg-empty-edit@example.com',
+    ]);
+
+    $this->patch(route('tickets.messages.update', [$ticket, $message]), [
+        'body' => '',
+    ])->assertSessionHasErrors('body');
+
+    $this->assertDatabaseHas('messages', [
+        'id' => $message->id,
+        'body' => 'Original body.',
+    ]);
+});

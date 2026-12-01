@@ -23,9 +23,6 @@
                     <flux:sidebar.item icon="ticket" :href="route('tickets.index')" :current="request()->routeIs('tickets.*')" wire:navigate>
                         {{ __('Tickets') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item icon="chat-bubble-left-right" :href="route('messages.index')" :current="request()->routeIs('messages.*')" wire:navigate>
-                        {{ __('Messages') }}
-                    </flux:sidebar.item>
                     <flux:sidebar.item icon="clock" :href="route('ticket-events.index')" :current="request()->routeIs('ticket-events.*')" wire:navigate>
                         {{ __('Ticket events') }}
                     </flux:sidebar.item>
@@ -33,15 +30,15 @@
                         <flux:sidebar.item icon="building-office" :href="route('organizations.index')" :current="request()->routeIs('organizations.*')" wire:navigate>
                             {{ __('Organizations') }}
                         </flux:sidebar.item>
+                    @endcan
+
+                    @can('admin')
                         <flux:sidebar.item icon="user-group" :href="route('groups.index')" :current="request()->routeIs('groups.*')" wire:navigate>
                             {{ __('Groups') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="check-circle" :href="route('statuses.index')" :current="request()->routeIs('statuses.*')" wire:navigate>
                             {{ __('Statuses') }}
                         </flux:sidebar.item>
-                    @endcan
-
-                    @can('admin')
                         <flux:sidebar.item icon="user" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate>
                             {{ __('Users') }}
                         </flux:sidebar.item>
