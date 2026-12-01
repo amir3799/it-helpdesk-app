@@ -51,17 +51,50 @@
             </div>
 
             @forelse ($ticket->messages as $message)
-                <article class="mt-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700 dark:text-zinc-100">
+                <article
+                    x-data="{ editing: {{ $errors->has('body') && old('message_id') === $message->id ? 'true' : 'false' }} }"
+                    class="mt-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700 dark:text-zinc-100"
+                >
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-sm font-medium">{{ $message->author?->name ?? __('Unknown author') }}</span>
                             <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200">{{ $message->category->value }}</span>
+                            @if ($message->wasEdited())
+                                <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-700 dark:bg-amber-900 dark:text-amber-200">{{ __('edited') }}</span>
+                            @endif
                         </div>
-                        <time class="text-xs text-zinc-500 dark:text-zinc-400" datetime="{{ $message->created_at?->toIso8601String() }}">
-                            {{ $message->created_at?->format('M j, Y g:i A') }}
-                        </time>
+                        <div class="flex items-center gap-3">
+                            @if ($message->author_id === auth()->id())
+                                <flux:button variant="ghost" size="sm" class="cursor-pointer" x-on:click="editing = true">
+                                    {{ __('Edit') }}
+                                </flux:button>
+                            @endif
+                            <time class="text-xs text-zinc-500 dark:text-zinc-400" datetime="{{ $message->created_at?->toIso8601String() }}">
+                                {{ $message->created_at?->format('M j, Y g:i A') }}
+                            </time>
+                        </div>
                     </div>
-                    <p class="mt-3 whitespace-pre-wrap text-sm text-zinc-700 dark:text-zinc-200">{{ $message->body }}</p>
+                    <p x-show="! editing" class="mt-3 whitespace-pre-wrap text-sm text-zinc-700 dark:text-zinc-200">{{ $message->body }}</p>
+
+                    @if ($message->author_id === auth()->id())
+                        <form x-show="editing" method="POST" action="{{ route('tickets.messages.update', [$ticket, $message]) }}" class="mt-3 space-y-4">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="message_id" value="{{ $message->id }}">
+
+                            <flux:textarea name="body" :label="__('Message')" rows="5" required>{{ old('body', $message->body) }}</flux:textarea>
+                            <flux:error name="body" />
+
+                            <div class="flex justify-end gap-3">
+                                <flux:button type="button" variant="filled" class="cursor-pointer" x-on:click="editing = false">
+                                    {{ __('Cancel') }}
+                                </flux:button>
+                                <flux:button type="submit" variant="primary" class="cursor-pointer">
+                                    {{ __('Save changes') }}
+                                </flux:button>
+                            </div>
+                        </form>
+                    @endif
                 </article>
             @empty
                 <p class="mt-4 rounded-xl border border-zinc-200 p-4 text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">{{ __('No messages yet.') }}</p>

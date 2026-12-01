@@ -22,10 +22,20 @@ class TicketController extends Controller
      */
     public function index(): View
     {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $relations = ['requester', 'assignee', 'organization', 'group', 'statusRecord'];
+
         return view('tickets.index', [
-            'tickets' => Ticket::with(['requester', 'assignee', 'organization', 'group', 'statusRecord'])
+            'myTickets' => Ticket::with($relations)
+                ->where('assignee_id', $user->id)
                 ->latest()
-                ->paginate(15),
+                ->paginate(15, ['*'], 'myTicketsPage'),
+            'otherTickets' => Ticket::with($relations)
+                ->where('assignee_id', '!=', $user->id)
+                ->latest()
+                ->paginate(15, ['*'], 'otherTicketsPage'),
         ]);
     }
 

@@ -74,6 +74,29 @@ class MessageController extends Controller
     }
 
     /**
+     * Update a reply from the ticket conversation.
+     */
+    public function updateReply(Request $request, Ticket $ticket, Message $message): RedirectResponse
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        abort_unless($message->ticket_id === $ticket->id, 404);
+        $this->ensureVisible($message);
+        abort_unless($message->author_id === $user->id, 403);
+
+        $attributes = $request->validate([
+            'body' => ['required', 'string'],
+        ]);
+
+        if ($message->body !== $attributes['body']) {
+            $message->update($attributes);
+        }
+
+        return redirect()->route('tickets.show', $ticket)->with('status', 'Message updated.');
+    }
+
+    /**
      * Display the specified message.
      */
     public function show(Message $message): View

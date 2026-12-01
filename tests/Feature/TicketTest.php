@@ -197,3 +197,31 @@ test('a ticket can be deleted', function () {
 
     $this->assertDatabaseMissing('tickets', ['id' => $ticket->id]);
 });
+
+test('tickets are separated into my tickets and other tickets', function () {
+    ['status' => $status] = ticketTestData();
+    /** @var User $currentUser */
+    $currentUser = auth()->user();
+    $otherUser = User::factory()->create();
+
+    foreach ([
+        ['subject' => 'Assigned to me', 'assigneeId' => $currentUser->id],
+        ['subject' => 'Assigned to someone else', 'assigneeId' => $otherUser->id],
+    ] as $data) {
+        Ticket::create([
+            'subject' => $data['subject'],
+            'requester_id' => $currentUser->id,
+            'assignee_id' => $data['assigneeId'],
+            'status' => $status->id,
+        ]);
+    }
+
+    $response = $this->get(route('tickets.index'))
+        ->assertOk()
+        ->assertSeeInOrder(['My Tickets', 'Assigned to me', 'Other Tickets', 'Assigned to someone else']);
+
+    $content = (string) $response->getContent();
+
+    expect(substr_count($content, 'Assigned to me'))->toBe(1)
+        ->and(substr_count($content, 'Assigned to someone else'))->toBe(1);
+});
