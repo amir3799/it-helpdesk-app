@@ -1,4 +1,4 @@
-<form method="POST" action="{{ $action }}" class="flex max-w-2xl flex-col gap-6">
+<form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="flex max-w-2xl flex-col gap-6">
     @csrf
     @method($method)
 
@@ -33,6 +33,13 @@
         :value="old('email_message_id', $message?->email_message_id)"
         required
     />
+
+    @if ($message === null)
+        <div>
+            <flux:input type="file" name="attachments[]" :label="__('Attachments')" multiple />
+            <flux:error name="attachments.*" />
+        </div>
+    @endif
 
     <div class="flex items-center gap-4">
         <flux:button

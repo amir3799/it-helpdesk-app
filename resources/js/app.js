@@ -1,4 +1,5 @@
 import Chart from 'chart.js/auto';
+import { initAttachmentCarousels } from './attachment-carousel';
 
 const ticketStatusCharts = new WeakMap();
 
@@ -53,3 +54,6 @@ function renderTicketStatusCharts() {
 
 document.addEventListener('DOMContentLoaded', renderTicketStatusCharts);
 document.addEventListener('livewire:navigated', renderTicketStatusCharts);
+
+document.addEventListener('DOMContentLoaded', initAttachmentCarousels);
+document.addEventListener('livewire:navigated', initAttachmentCarousels);

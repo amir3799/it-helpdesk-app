@@ -1,4 +1,4 @@
-<form method="POST" action="{{ $action }}" class="flex max-w-2xl flex-col gap-6">
+<form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="flex max-w-2xl flex-col gap-6">
     @csrf
     @method($method)
 
@@ -38,6 +38,13 @@
             <option value="{{ $status->id }}" @selected(old('status', $ticket?->status) === $status->id)>{{ $status->name }}</option>
         @endforeach
     </flux:select>
+
+    @if ($ticket === null)
+        <div>
+            <flux:input type="file" name="attachments[]" :label="__('Attachments')" multiple />
+            <flux:error name="attachments.*" />
+        </div>
+    @endif
 
     <div class="flex items-center gap-4">
         <flux:button

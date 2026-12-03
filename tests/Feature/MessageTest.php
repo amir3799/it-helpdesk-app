@@ -5,6 +5,8 @@ use App\Models\Message;
 use App\Models\Status;
 use App\Models\Ticket;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 function messageTestData(): array
 {
@@ -325,4 +327,48 @@ test('a ticket message edit requires a body', function () {
         'id' => $message->id,
         'body' => 'Original body.',
     ]);
+});
+
+test('attachments can be uploaded with a message', function () {
+    Storage::fake('local');
+
+    ['user' => $user, 'ticket' => $ticket] = messageTestData();
+
+    $this->post(route('messages.store'), [
+        'ticket_id' => $ticket->id,
+        'author_id' => $user->id,
+        'category' => MessageCategory::Public->value,
+        'body' => 'See the attached screenshot.',
+        'email_message_id' => 'msg-with-attachment@example.com',
+        'attachments' => [UploadedFile::fake()->create('screenshot.png', 50)],
+    ])->assertRedirect(route('messages.index'));
+
+    $message = Message::where('email_message_id', 'msg-with-attachment@example.com')->firstOrFail();
+    $attachment = $message->attachments()->sole();
+
+    expect($attachment->ticket_id)->toBe($ticket->id)
+        ->and($attachment->file_name)->toBe('screenshot.png');
+
+    Storage::disk('local')->assertExists($attachment->file_path);
+});
+
+test('attachments can be uploaded with a ticket reply', function () {
+    Storage::fake('local');
+
+    ['user' => $user, 'ticket' => $ticket] = messageTestData();
+
+    $this->post(route('tickets.messages.store', $ticket), [
+        'category' => MessageCategory::Public->value,
+        'body' => 'Here is the log file.',
+        'attachments' => [UploadedFile::fake()->create('log.txt', 10)],
+    ])->assertRedirect(route('tickets.show', $ticket));
+
+    $message = Message::where('body', 'Here is the log file.')->firstOrFail();
+    $attachment = $message->attachments()->sole();
+
+    expect($message->author_id)->toBe($user->id)
+        ->and($attachment->ticket_id)->toBe($ticket->id)
+        ->and($attachment->file_name)->toBe('log.txt');
+
+    Storage::disk('local')->assertExists($attachment->file_path);
 });
