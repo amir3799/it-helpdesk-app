@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MessageCategory;
+use App\Http\Controllers\Concerns\StoresAttachments;
 use App\Models\Message;
 use App\Models\Ticket;
 use App\Models\User;
@@ -15,6 +16,8 @@ use Illuminate\Validation\Rule;
 
 class MessageController extends Controller
 {
+    use StoresAttachments;
+
     /**
      * Display a listing of the messages.
      */
@@ -45,7 +48,11 @@ class MessageController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        Message::create($this->validateMessage($request));
+        $this->validateAttachments($request);
+
+        $message = Message::create($this->validateMessage($request));
+
+        $this->storeAttachments($request, $message->ticket_id, $message->id);
 
         return redirect()->route('messages.index')->with('status', 'Message created.');
     }
@@ -58,17 +65,21 @@ class MessageController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        $this->validateAttachments($request);
+
         $attributes = $request->validate([
             'category' => ['required', Rule::enum(MessageCategory::class)],
             'body' => ['required', 'string'],
         ]);
 
-        Message::create([
+        $message = Message::create([
             'ticket_id' => $ticket->id,
             'author_id' => $user->id,
             'email_message_id' => 'local-'.Str::uuid()->toString(),
             ...$attributes,
         ]);
+
+        $this->storeAttachments($request, $ticket->id, $message->id);
 
         return redirect()->route('tickets.show', $ticket)->with('status', 'Reply added.');
     }
@@ -104,7 +115,7 @@ class MessageController extends Controller
         $this->ensureVisible($message);
 
         return view('messages.show', [
-            'message' => $message->load(['author', 'ticket']),
+            'message' => $message->load(['author', 'ticket', 'attachments']),
         ]);
     }
 

@@ -7,6 +7,8 @@ use App\Models\Organization;
 use App\Models\Status;
 use App\Models\Ticket;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 function ticketTestData(): array
 {
@@ -224,4 +226,45 @@ test('tickets are separated into my tickets and other tickets', function () {
 
     expect(substr_count($content, 'Assigned to me'))->toBe(1)
         ->and(substr_count($content, 'Assigned to someone else'))->toBe(1);
+});
+
+test('attachments can be uploaded with a ticket', function () {
+    Storage::fake('local');
+
+    ['user' => $user, 'status' => $status] = ticketTestData();
+
+    $this->post(route('tickets.store'), [
+        'subject' => 'Printer is broken',
+        'requester_id' => $user->id,
+        'assignee_id' => $user->id,
+        'status' => $status->id,
+        'attachments' => [UploadedFile::fake()->create('manual.pdf', 120)],
+    ])->assertRedirect(route('tickets.index'));
+
+    $ticket = Ticket::where('subject', 'Printer is broken')->firstOrFail();
+    $attachment = $ticket->attachments()->sole();
+
+    expect($attachment->file_name)->toBe('manual.pdf')
+        ->and($attachment->message_id)->toBeNull()
+        ->and($attachment->file_size)->toBe(120 * 1024)
+        ->and($attachment->file_extension)->toBe('pdf')
+        ->and($attachment->mime_type)->not->toBeEmpty();
+
+    Storage::disk('local')->assertExists($attachment->file_path);
+});
+
+test('attachments larger than the limit are rejected', function () {
+    Storage::fake('local');
+
+    ['user' => $user, 'status' => $status] = ticketTestData();
+
+    $this->post(route('tickets.store'), [
+        'subject' => 'Printer is broken',
+        'requester_id' => $user->id,
+        'assignee_id' => $user->id,
+        'status' => $status->id,
+        'attachments' => [UploadedFile::fake()->create('huge.zip', 10241)],
+    ])->assertSessionHasErrors('attachments.0');
+
+    $this->assertDatabaseMissing('tickets', ['subject' => 'Printer is broken']);
 });

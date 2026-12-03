@@ -41,6 +41,13 @@
             </div>
         </dl>
 
+        @if ($ticket->attachments->isNotEmpty())
+            <section class="max-w-3xl">
+                <flux:heading size="lg">{{ __('Attachments') }}</flux:heading>
+                <x-attachment-carousel :attachments="$ticket->attachments" />
+            </section>
+        @endif
+
         <section class="max-w-3xl">
             <div class="flex items-center justify-between gap-4">
                 <flux:heading size="lg">{{ __('Conversation') }}</flux:heading>
@@ -76,6 +83,8 @@
                     </div>
                     <p x-show="! editing" class="mt-3 whitespace-pre-wrap text-sm text-zinc-700 dark:text-zinc-200">{{ $message->body }}</p>
 
+                    <x-attachment-list :attachments="$message->attachments" />
+
                     @if ($message->author_id === auth()->id())
                         <form x-show="editing" method="POST" action="{{ route('tickets.messages.update', [$ticket, $message]) }}" class="mt-3 space-y-4">
                             @csrf
@@ -102,7 +111,7 @@
         </section>
 
         <flux:modal name="reply-to-ticket" class="max-w-lg dark:bg-zinc-800!" :show="$errors->isNotEmpty()">
-            <form method="POST" action="{{ route('tickets.messages.store', $ticket) }}" class="space-y-6">
+            <form method="POST" action="{{ route('tickets.messages.store', $ticket) }}" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
                 <flux:heading size="lg">{{ __('Reply to ticket') }}</flux:heading>
@@ -121,6 +130,11 @@
                 <div>
                     <flux:textarea name="body" :label="__('Message')" rows="5" required>{{ old('body') }}</flux:textarea>
                     <flux:error name="body" />
+                </div>
+
+                <div>
+                    <flux:input type="file" name="attachments[]" :label="__('Attachments')" multiple />
+                    <flux:error name="attachments.*" />
                 </div>
 
                 <div class="flex justify-end gap-3">

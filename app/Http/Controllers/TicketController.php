@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MessageCategory;
+use App\Http\Controllers\Concerns\StoresAttachments;
 use App\Models\Group;
 use App\Models\Organization;
 use App\Models\Status;
@@ -17,6 +18,8 @@ use Illuminate\Validation\Rule;
 
 class TicketController extends Controller
 {
+    use StoresAttachments;
+
     /**
      * Display a listing of the tickets.
      */
@@ -57,7 +60,11 @@ class TicketController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        Ticket::create($this->validateTicket($request));
+        $this->validateAttachments($request);
+
+        $ticket = Ticket::create($this->validateTicket($request));
+
+        $this->storeAttachments($request, $ticket->id);
 
         return redirect()->route('tickets.index')->with('status', 'Ticket created.');
     }
@@ -77,7 +84,8 @@ class TicketController extends Controller
                 'organization',
                 'group',
                 'statusRecord',
-                'messages' => fn (HasMany $query) => $query->with('author')->visibleTo($user)->latest(),
+                'attachments',
+                'messages' => fn (HasMany $query) => $query->with(['author', 'attachments'])->visibleTo($user)->latest(),
             ]),
             'categories' => MessageCategory::cases(),
             'defaultCategory' => MessageCategory::Public->value,

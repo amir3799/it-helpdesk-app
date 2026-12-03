@@ -5,9 +5,11 @@ namespace App\Models;
 use App\Enums\MessageCategory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -21,11 +23,22 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read User $author
  * @property-read Ticket $ticket
+ * @property-read Collection<int, Attachment> $attachments
  */
 #[Fillable(['ticket_id', 'author_id', 'category', 'body', 'email_message_id'])]
 class Message extends Model
 {
     use HasUuids;
+
+    /**
+     * Perform any actions required after the model boots.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Message $message): void {
+            $message->attachments()->get()->each->delete();
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -88,5 +101,15 @@ class Message extends Model
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(Ticket::class, 'ticket_id');
+    }
+
+    /**
+     * Get the attachments for the message.
+     *
+     * @return HasMany<Attachment, $this>
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class, 'message_id');
     }
 }

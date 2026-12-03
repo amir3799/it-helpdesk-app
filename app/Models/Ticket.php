@@ -26,11 +26,22 @@ use Illuminate\Support\Carbon;
  * @property-read Group|null $group
  * @property-read Status|null $statusRecord
  * @property-read Collection<int, Message> $messages
+ * @property-read Collection<int, Attachment> $attachments
  */
 #[Fillable(['subject', 'requester_id', 'organization_id', 'group_id', 'assignee_id', 'status'])]
 class Ticket extends Model
 {
     use HasUuids;
+
+    /**
+     * Perform any actions required after the model boots.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Ticket $ticket): void {
+            $ticket->attachments()->get()->each->delete();
+        });
+    }
 
     /**
      * Get the user who requested the ticket.
@@ -90,5 +101,15 @@ class Ticket extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class, 'ticket_id');
+    }
+
+    /**
+     * Get the attachments for the ticket.
+     *
+     * @return HasMany<Attachment, $this>
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class, 'ticket_id');
     }
 }

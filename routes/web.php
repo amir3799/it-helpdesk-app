@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MessageController;
@@ -17,6 +18,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
 
+    Route::get('attachments/{attachment}/view', [AttachmentController::class, 'inline'])
+        ->name('attachments.inline');
+    Route::get('attachments/{attachment}', [AttachmentController::class, 'download'])
+        ->name('attachments.download');
     Route::post('tickets/{ticket}/messages', [MessageController::class, 'storeReply'])
         ->name('tickets.messages.store');
     Route::patch('tickets/{ticket}/messages/{message}', [MessageController::class, 'updateReply'])

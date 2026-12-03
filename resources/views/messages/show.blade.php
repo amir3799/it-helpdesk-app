@@ -29,6 +29,13 @@
             </div>
         </dl>
 
+        @if ($message->attachments->isNotEmpty())
+            <section class="max-w-2xl">
+                <flux:heading size="lg">{{ __('Attachments') }}</flux:heading>
+                <x-attachment-list :attachments="$message->attachments" />
+            </section>
+        @endif
+
         <form method="POST" action="{{ route('messages.destroy', $message) }}" class="w-fit">
             @csrf
             @method('DELETE')
