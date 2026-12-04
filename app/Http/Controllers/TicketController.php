@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\TicketNotifier;
 use App\Enums\MessageCategory;
 use App\Http\Controllers\Concerns\StoresAttachments;
 use App\Models\Group;
@@ -109,9 +110,25 @@ class TicketController extends Controller
     /**
      * Update the specified ticket in storage.
      */
-    public function update(Request $request, Ticket $ticket): RedirectResponse
+    public function update(Request $request, Ticket $ticket, TicketNotifier $ticketNotifier): RedirectResponse
     {
-        $ticket->update($this->validateTicket($request));
+        $validated = $this->validateTicket($request);
+
+        $ticket->fill($validated);
+        $changes = collect($ticket->getDirty())
+            ->mapWithKeys(fn (mixed $new, string $field): array => [
+                $field => [
+                    'old' => $ticket->getOriginal($field),
+                    'new' => $new,
+                ],
+            ])
+            ->all();
+
+        $ticket->save();
+
+        /** @var User $user */
+        $user = Auth::user();
+        $ticketNotifier->ticketUpdated($ticket, $user, $changes);
 
         return redirect()->route('tickets.index')->with('status', 'Ticket updated.');
     }

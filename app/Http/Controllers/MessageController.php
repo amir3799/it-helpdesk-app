@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\TicketNotifier;
 use App\Enums\MessageCategory;
 use App\Http\Controllers\Concerns\StoresAttachments;
 use App\Models\Message;
@@ -46,13 +47,18 @@ class MessageController extends Controller
     /**
      * Store a newly created message in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, TicketNotifier $ticketNotifier): RedirectResponse
     {
+        /** @var User $user */
+        $user = Auth::user();
+
         $this->validateAttachments($request);
 
         $message = Message::create($this->validateMessage($request));
 
         $this->storeAttachments($request, $message->ticket_id, $message->id);
+
+        $ticketNotifier->messagePosted($message, $user);
 
         return redirect()->route('messages.index')->with('status', 'Message created.');
     }
@@ -60,7 +66,7 @@ class MessageController extends Controller
     /**
      * Store a reply for the specified ticket.
      */
-    public function storeReply(Request $request, Ticket $ticket): RedirectResponse
+    public function storeReply(Request $request, Ticket $ticket, TicketNotifier $ticketNotifier): RedirectResponse
     {
         /** @var User $user */
         $user = Auth::user();
@@ -80,6 +86,8 @@ class MessageController extends Controller
         ]);
 
         $this->storeAttachments($request, $ticket->id, $message->id);
+
+        $ticketNotifier->messagePosted($message, $user);
 
         return redirect()->route('tickets.show', $ticket)->with('status', 'Reply added.');
     }

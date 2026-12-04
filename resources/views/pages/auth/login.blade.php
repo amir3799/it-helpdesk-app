@@ -21,6 +21,8 @@
                 placeholder="email@example.com"
             />
 
+            <flux:error name="email" />
+
             <!-- Password -->
             <div class="relative">
                 <flux:input

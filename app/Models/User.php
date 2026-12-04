@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Jobs\SendEmailVerification;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -32,10 +35,10 @@ use Illuminate\Support\Str;
  */
 #[Fillable(['name', 'email', 'password', 'role', 'organization_id'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmailContract
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasUuids, Notifiable;
+    use HasFactory, HasUuids, MustVerifyEmailTrait, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -103,6 +106,14 @@ class User extends Authenticatable
             UserRole::Supervisor,
             UserRole::Admin,
         ], true);
+    }
+
+    /**
+     * Send the email verification notification in the background.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        SendEmailVerification::dispatch($this);
     }
 
     /**

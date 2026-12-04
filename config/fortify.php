@@ -77,6 +77,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Redirects
+    |--------------------------------------------------------------------------
+    |
+    | Here you may configure where users are redirected after completing
+    | authentication-related actions. Newly registered users are sent to the
+    | email verification notice because their email address is unverified.
+    |
+    */
+
+    'redirects' => [
+        'login' => null,
+        'logout' => null,
+        'password-confirmation' => null,
+        'register' => '/email/verify',
+        'email-verification' => null,
+        'password-reset' => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
     |--------------------------------------------------------------------------
     |
@@ -145,6 +165,7 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
+        Features::emailVerification(),
     ],
 
 ];

@@ -1,5 +1,8 @@
 <?php
 
+use App\Jobs\SendEmailVerification;
+use App\Models\User;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -13,6 +16,8 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    Queue::fake();
+
     $response = $this->post(route('register.store'), [
         'name' => 'John Doe',
         'email' => 'test@example.com',
@@ -21,7 +26,13 @@ test('new users can register', function () {
     ]);
 
     $response->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('verification.notice', absolute: false));
 
-    $this->assertAuthenticated();
+    $user = User::where('email', 'test@example.com')->firstOrFail();
+
+    $this->assertAuthenticatedAs($user);
+
+    expect($user->hasVerifiedEmail())->toBeFalse();
+
+    Queue::assertPushed(SendEmailVerification::class, fn (SendEmailVerification $job): bool => $job->user->is($user));
 });

@@ -36,6 +36,21 @@ test('users can not authenticate with invalid password', function () {
     $this->assertGuest();
 });
 
+test('unverified users can not authenticate', function () {
+    $user = User::factory()->unverified()->create();
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors([
+        'email' => __('You must verify your email address before logging in.'),
+    ]);
+
+    $this->assertGuest();
+});
+
 test('users can logout', function () {
     $user = User::factory()->create();
 
