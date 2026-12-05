@@ -21,7 +21,7 @@ function ticketTestData(): array
 }
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->agent()->create());
 });
 
 test('tickets can be listed', function () {
@@ -200,6 +200,25 @@ test('a ticket can be deleted', function () {
     $this->assertDatabaseMissing('tickets', ['id' => $ticket->id]);
 });
 
+test('a customer cannot delete their own ticket', function () {
+    $status = Status::create(['name' => 'open']);
+    $customer = User::factory()->customer()->create();
+    $agent = User::factory()->agent()->create();
+
+    $ticket = Ticket::create([
+        'subject' => 'Customer ticket',
+        'requester_id' => $customer->id,
+        'assignee_id' => $agent->id,
+        'status' => $status->id,
+    ]);
+
+    $this->actingAs($customer)
+        ->delete(route('tickets.destroy', $ticket))
+        ->assertForbidden();
+
+    $this->assertDatabaseHas('tickets', ['id' => $ticket->id]);
+});
+
 test('tickets are separated into my tickets and other tickets', function () {
     ['status' => $status] = ticketTestData();
     /** @var User $currentUser */
@@ -226,6 +245,36 @@ test('tickets are separated into my tickets and other tickets', function () {
 
     expect(substr_count($content, 'Assigned to me'))->toBe(1)
         ->and(substr_count($content, 'Assigned to someone else'))->toBe(1);
+});
+
+test('customers only see tickets they requested on the tickets index', function () {
+    ['status' => $status] = ticketTestData();
+    $customer = User::factory()->customer()->create();
+    $otherCustomer = User::factory()->customer()->create();
+    $agent = User::factory()->agent()->create();
+
+    Ticket::create([
+        'subject' => 'Customer ticket',
+        'requester_id' => $customer->id,
+        'assignee_id' => $agent->id,
+        'status' => $status->id,
+    ]);
+
+    Ticket::create([
+        'subject' => 'Other customer ticket',
+        'requester_id' => $otherCustomer->id,
+        'assignee_id' => $agent->id,
+        'status' => $status->id,
+    ]);
+
+    $response = $this->actingAs($customer)
+        ->get(route('tickets.index'))
+        ->assertOk()
+        ->assertSee('Customer ticket')
+        ->assertDontSee('Other customer ticket')
+        ->assertDontSee('Other Tickets');
+
+    expect((string) $response->getContent())->not->toContain('Other Tickets');
 });
 
 test('attachments can be uploaded with a ticket', function () {

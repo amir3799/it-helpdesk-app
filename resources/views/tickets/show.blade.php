@@ -146,10 +146,12 @@
             </form>
         </flux:modal>
 
-        <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" class="w-fit">
-            @csrf
-            @method('DELETE')
-            <flux:button type="submit" variant="danger" class="cursor-pointer">{{ __('Delete ticket') }}</flux:button>
-        </form>
+        @unless (auth()->user()?->isCustomer())
+            <form method="POST" action="{{ route('tickets.destroy', $ticket) }}" class="w-fit">
+                @csrf
+                @method('DELETE')
+                <flux:button type="submit" variant="danger" class="cursor-pointer">{{ __('Delete ticket') }}</flux:button>
+            </form>
+        @endunless
     </div>
 </x-layouts::app>

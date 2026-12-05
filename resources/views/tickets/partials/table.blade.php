@@ -27,11 +27,13 @@
                     <td class="px-4 py-3">
                         <div class="flex items-center gap-3">
                             <flux:link :href="route('tickets.edit', $ticket)">{{ __('Edit') }}</flux:link>
-                            <form method="POST" action="{{ route('tickets.destroy', $ticket) }}">
-                                @csrf
-                                @method('DELETE')
-                                <flux:button type="submit" variant="danger" size="sm" class="cursor-pointer">{{ __('Delete') }}</flux:button>
-                            </form>
+                            @unless (auth()->user()?->isCustomer())
+                                <form method="POST" action="{{ route('tickets.destroy', $ticket) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <flux:button type="submit" variant="danger" size="sm" class="cursor-pointer">{{ __('Delete') }}</flux:button>
+                                </form>
+                            @endunless
                         </div>
                     </td>
                 </tr>

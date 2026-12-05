@@ -31,6 +31,15 @@ class TicketController extends Controller
 
         $relations = ['requester', 'assignee', 'organization', 'group', 'statusRecord'];
 
+        if ($user->isCustomer()) {
+            return view('tickets.index', [
+                'tickets' => Ticket::with($relations)
+                    ->where('requester_id', $user->id)
+                    ->latest()
+                    ->paginate(15),
+            ]);
+        }
+
         return view('tickets.index', [
             'myTickets' => Ticket::with($relations)
                 ->where('assignee_id', $user->id)
@@ -138,6 +147,13 @@ class TicketController extends Controller
      */
     public function destroy(Ticket $ticket): RedirectResponse
     {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if ($user->isCustomer()) {
+            abort(403);
+        }
+
         $ticket->delete();
 
         return redirect()->route('tickets.index')->with('status', 'Ticket deleted.');

@@ -13,14 +13,21 @@
             </a>
         </div>
 
-        <section class="space-y-4">
-            <flux:heading size="lg">{{ __('My Tickets') }}</flux:heading>
-            @include('tickets.partials.table', ['tickets' => $myTickets])
-        </section>
+        @if (isset($tickets))
+            <section class="space-y-4">
+                <flux:heading size="lg">{{ __('My Tickets') }}</flux:heading>
+                @include('tickets.partials.table', ['tickets' => $tickets])
+            </section>
+        @else
+            <section class="space-y-4">
+                <flux:heading size="lg">{{ __('My Tickets') }}</flux:heading>
+                @include('tickets.partials.table', ['tickets' => $myTickets])
+            </section>
 
-        <section class="space-y-4">
-            <flux:heading size="lg">{{ __('Other Tickets') }}</flux:heading>
-            @include('tickets.partials.table', ['tickets' => $otherTickets])
-        </section>
+            <section class="space-y-4">
+                <flux:heading size="lg">{{ __('Other Tickets') }}</flux:heading>
+                @include('tickets.partials.table', ['tickets' => $otherTickets])
+            </section>
+        @endif
     </div>
 </x-layouts::app>
